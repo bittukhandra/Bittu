@@ -1,0 +1,24 @@
+timeout-minutes: 8
+        run: .\scripts\Install-Desktop.ps1
+
+      - name: Connect Tailscale and RustDesk
+        timeout-minutes: 20
+        env:
+          TS_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
+          RD_PASSWORD: ${{ secrets.RUSTDESK_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: .\scripts\Setup-Remote.ps1
+
+      - name: Session - connect now
+        env:
+          MINUTES: ${{ inputs.session_minutes }}
+        run: |
+          Write-Host 'TECH Decode Cloud PC'
+          Write-Host "RustDesk direct address: $env:TS_IP"
+          Write-Host 'Use the password stored in your secrets'
+          Write-Host 'Open TECH Decode Launcher'
+          $end = (Get-Date).AddMinutes([int]$env:MINUTES)
+          while ((Get-Date) -lt $end) {
+            $remaining = [math]::Ceiling(($end - (Get-Date)).TotalMinutes)
+            Write-Host "Session remaining: $remaining min"
+            Start-Sleep -Seconds ([math]::Min(60, [int]($end - (Get-Date)).TotalSeconds))
